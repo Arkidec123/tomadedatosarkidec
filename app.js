@@ -6,7 +6,7 @@
 'use strict';
 
 const CFG = window.ARKIDEC_CONFIG || {};
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const MAX_PUERTA = 0.52;   // m, ancho máximo de puerta abatible de armario
 const MAX_MODULO = 1.04;   // m, ancho máximo de módulo interior de armario
 const MAX_CORREDERA = 1.0; // m, ancho máximo de puerta corredera de armario
@@ -278,10 +278,10 @@ function renderFull(v) {
         <button type="button" class="btn red fs-done" data-act="fullClose">Listo</button>
       </div>
     </div>
-    ${f.draw === 'croquis' ? `<div class="fs-tools">${croquisToolbar(true)}</div>` : ''}
-    <div class="fs-stage" data-fs-stage><div class="draw-wrap" data-fs-wrap><canvas data-draw="${f.draw}" data-i="${f.i}" aria-label="Dibujo"></canvas></div></div>
+    <div class="fs-body">${f.draw === 'croquis' ? croToolColumn(f.i) : ''}
+    <div class="fs-stage" data-fs-stage><div class="draw-wrap" data-fs-wrap><canvas data-draw="${f.draw}" data-i="${f.i}" aria-label="Dibujo"></canvas></div></div></div>
     ${f.draw === 'croquis' ? `<div class="fs-moch">${mochRowHTML(f.i)}</div>` : ''}
-    <div class="fs-hint">Mantén el dedo o el ratón quieto al final del trazo para hacer una línea recta.</div>
+    <div class="fs-hint">${f.draw === 'croquis' ? 'Un dedo dibuja · dos dedos mueven y hacen zoom · ' : ''}Mantén el dedo quieto al final del trazo para hacer una recta.</div>
   </div>`;
   sizeFull();
 }
@@ -289,11 +289,14 @@ function renderFull(v) {
 function sizeFull() {
   const stage = $('[data-fs-stage]'), wrap = $('[data-fs-wrap]');
   if (!stage || !wrap || !ui.full) return;
+  const col = ui.full.draw === 'croquis' ? $('.fs-body .cro-tools') : null;
+  if (col) col.style.height = '';
   const ar = FULL_ASPECT[ui.full.draw] || 1;
   const W = stage.clientWidth, H = stage.clientHeight;
   let w = W, h = W / ar;
   if (h > H) { h = H; w = H * ar; }
   wrap.style.width = Math.floor(w) + 'px'; wrap.style.height = Math.floor(h) + 'px';
+  if (col) col.style.height = Math.floor(h) + 'px';
 }
 window.addEventListener('resize', () => { if (ui.full) sizeFull(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.full) { ui.full = null; keepScroll(render); } });
@@ -316,11 +319,22 @@ const croWidth = (t, W) => Math.max(t.min || 1.5, t.w * W);
 
 function toolIcon(t) {
   if (t.id === 'mocheta') return '<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:#0D0D0D"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  if (t.id === 'borrar') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l5 5-11 11H5v-5z"/><path d="M12 7l5 5M3 21h18"/></svg>';
+  if (t.id === 'borrar') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4a1.5 1.5 0 0 1 0 2.1L11 19H6.5l-3-3a1.5 1.5 0 0 1 0-2.1l9.9-9.4a1.5 1.5 0 0 1 2.1 0z"/><path d="M8.5 9.5l6 6M11 19h9"/></svg>';
   if (t.id === 'mover') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>';
   if (t.id === 'cota') return '<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:#C20012;stroke-width:1.6;stroke-linecap:round"><path d="M3 15h18M1 17l4-4M19 17l4-4"/><path d="M9 10h6" style="stroke-width:2.4"/></svg>';
   const sw = t.id === 'muro' ? 3.5 : t.id === 'tabique' ? 1.3 : 2;
   return `<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:${t.color};stroke-width:${sw};stroke-linecap:round"><path d="M3 15c3-5 5-6 8-3s5 2 10-4"/></svg>`;
+}
+const ICON_FIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>';
+// Columna de herramientas a la izquierda del plano
+function croToolColumn(i) {
+  const short = { tabique: 'Tabique', muro: 'Muro', mocheta: 'Mocheta', armario: 'Armario', puerta: 'Puerta', ventana: 'Ventana', cota: 'Cota', mover: 'Mover', borrar: 'Borrar' };
+  const b = CRO_TOOLS.map((t) => `<button type="button" class="tb${ui.croTool === t.id ? ' on' : ''}" data-act="croTool" data-tool="${t.id}" aria-pressed="${ui.croTool === t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}">${toolIcon(t)}<span class="tb-l">${short[t.id] || t.label}</span></button>`).join('');
+  return `<div class="cro-tools" role="toolbar" aria-label="Herramientas de dibujo"><div class="cro-tools-in">${b}
+    <span class="tb-sep"></span>
+    <button type="button" class="tb" data-act="undo" data-draw="croquis" data-i="${i}" aria-label="Deshacer" title="Deshacer">${ICON_UNDO}<span class="tb-l">Deshacer</span></button>
+    <button type="button" class="tb" data-act="croFit" data-i="${i}" aria-label="Encajar el plano" title="Ver el plano entero">${ICON_FIT}<span class="tb-l">Encajar</span></button>
+  </div></div>`;
 }
 function croquisToolbar(compact) {
   if (compact) return `<div class="chips">${CRO_TOOLS.map((t) => `<button type="button" class="chip sm tool${ui.croTool === t.id ? ' on' : ''}" data-act="croTool" data-tool="${t.id}" aria-pressed="${ui.croTool === t.id}">${toolIcon(t)}${t.label}</button>`).join('')}</div>`;
@@ -400,7 +414,7 @@ function viewDatos(v) {
   h += `
   <section class="card span2">
     ${cardHead('09', 'Croquis y planos', `<span class="badge neutral">${v.croquis.length} ${v.croquis.length === 1 ? 'hoja' : 'hojas'}</span>`)}
-    ${v.croquis.length ? croquisToolbar() : '<p style="margin:0;font-size:14px;color:var(--muted)">Dibuja el plano con tabiques, muros, mochetas, armarios, puertas y ventanas.</p>'}
+    <p class="cro-help">${v.croquis.length ? 'Elige la herramienta a la izquierda y dibuja con <b>un dedo</b>. Con <b>dos dedos</b> mueves el plano y haces zoom (en el ordenador, rueda del ratón). Para una recta, mantén el dedo quieto al final del trazo. «Encajar» vuelve a mostrar el plano entero.' : 'Dibuja el plano con tabiques, muros, mochetas, armarios, puertas, ventanas y cotas.'}</p>
     ${v.croquis.map((c, i) => `
       <div class="panel">
         <div class="row">
@@ -416,7 +430,7 @@ function viewDatos(v) {
             <input inputmode="decimal" data-bind="croquis.${i}.altura" value="${esc(c.altura == null ? '2,60' : c.altura)}" placeholder="2,60"></label>
         </div>
         <span class="help" style="font-size:12px;color:var(--muted)">Con esta escala la hoja abarca ${fmt(CRO_COLS * escalaDe(c))} × ${fmt(CRO_ROWS * escalaDe(c))} m. La escala se usa para levantar el plano en Revit.</span>
-        <div class="draw-wrap" style="aspect-ratio: 4 / 3; --ar: 1.333"><canvas data-draw="croquis" data-i="${i}" aria-label="Plano ${i + 1}"></canvas></div>
+        <div class="cro-stage">${croToolColumn(i)}<div class="draw-wrap" style="aspect-ratio: 4 / 3; --ar: 1.333"><canvas data-draw="croquis" data-i="${i}" aria-label="Plano ${i + 1}"></canvas></div></div>
         ${mochRowHTML(i)}
       </div>`).join('')}
     <button type="button" class="add-btn" data-act="addCroquis">${ICON_PLUS} Nuevo croquis</button>
@@ -829,6 +843,7 @@ const ACTIONS = {
     touch(); keepScroll(render);
   },
   addCroquis: () => { const v = cur(); v.croquis.push({ id: uid(), nombre: '', strokes: [], items: [], escala: '0.5', altura: '2,60' }); touch(); keepScroll(render); },
+  croFit: (el) => { const c = cur().croquis[+el.dataset.i]; if (c && ui.croView) delete ui.croView[c.id]; redrawAll(); },
   croTool: (el) => { ui.croTool = el.dataset.tool; if (ui.croTool !== 'mover' && ui.croTool !== 'mocheta') ui.croSel = null; keepScroll(render); },
   mochScale: (el) => {
     const m = selMocheta(); if (!m) return;
@@ -1181,7 +1196,7 @@ function drawCroquis(ctx, W, H, c, idx, temp, exporting) {
 }
 
 // Cota: línea roja fina con trazos oblicuos en los extremos y la medida escrita encima
-function cotaFont(W) { return Math.max(12, W * 0.026); }
+function cotaFont(W) { return Math.max(8.5, W * 0.0135); }
 function drawCota(ctx, W, H, it, exporting) {
   const pts = it.pts || []; if (pts.length < 2) return;
   const a = pts[0], b = pts[pts.length - 1];
@@ -1251,11 +1266,25 @@ function setupCroquis(cv) {
     }, HOLD_MS);
   };
   const c = () => cur().croquis[i];
+  // Vista (zoom y desplazamiento) de cada plano; no se guarda en la visita
+  const view = () => {
+    ui.croView = ui.croView || {}; const id = c().id || 'c' + i;
+    return ui.croView[id] || (ui.croView[id] = { z: 1, x: 0, y: 0 });
+  };
+  const clampView = (vw) => {
+    vw.z = Math.max(1, Math.min(6, vw.z));
+    vw.x = Math.min(0, Math.max(W - W * vw.z, vw.x)); vw.y = Math.min(0, Math.max(H - H * vw.z, vw.y));
+  };
+  const zoomAt = (sx, sy, z) => { // sx, sy en px de pantalla relativos al lienzo
+    const vw = view(), cx = (sx - vw.x) / vw.z, cy = (sy - vw.y) / vw.z;
+    vw.z = Math.max(1, Math.min(6, z)); vw.x = sx - cx * vw.z; vw.y = sy - cy * vw.z; clampView(vw);
+  };
   const redraw = () => {
     const r = cv.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
     W = r.width; H = r.height; if (!W || !H) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const vw = view(); clampView(vw);
+    ctx.setTransform(dpr * vw.z, 0, 0, dpr * vw.z, dpr * vw.x, dpr * vw.y);
     if (!c().items) c().items = [];
     drawCroquis(ctx, W, H, c(), i, temp, false);
   };
@@ -1263,7 +1292,8 @@ function setupCroquis(cv) {
   const raw = (e) => {
     const r = cv.getBoundingClientRect();
     if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) redraw();
-    return [(e.clientX - r.left) / W, (e.clientY - r.top) / H];
+    const vw = view();
+    return [((e.clientX - r.left - vw.x) / vw.z) / W, ((e.clientY - r.top - vw.y) / vw.z) / H];
   };
   observeSize(cv, redraw);
   const snap = (p) => {
@@ -1314,14 +1344,52 @@ function setupCroquis(cv) {
     return null;
   };
   let activeId = null;
+  // Dedos apoyados: con uno se dibuja; con dos se mueve el plano y se hace zoom
+  const fingers = new Map();
+  let gesture = null, bloqueo = false, eraseSnap = null, placed = -1, pan = null;
+  const startGesture = () => {
+    // cancela lo que hubiera empezado el primer dedo
+    clearTimeout(holdT); temp = null;
+    if (erasing && eraseSnap) { c().items = eraseSnap.items; c().strokes = eraseSnap.strokes; }
+    erasing = false; eraseSnap = null;
+    if (drag) { c().items[drag.k] = drag.orig; drag = null; }
+    if (placed >= 0) { c().items.splice(placed, 1); placed = -1; if (ui.croSel && ui.croSel.i === i) { ui.croSel = null; updateMochRows(); } }
+    pan = null; activeId = null;
+    const [a, b] = [...fingers.values()], r = cv.getBoundingClientRect(), vw = view();
+    gesture = { d: Math.hypot(b.x - a.x, b.y - a.y) || 1, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, z: vw.z, x: vw.x, y: vw.y };
+    redraw();
+  };
+  const moveGesture = () => {
+    const [a, b] = [...fingers.values()], r = cv.getBoundingClientRect(), vw = view();
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    const cx = (gesture.mx - gesture.x) / gesture.z, cy = (gesture.my - gesture.y) / gesture.z;
+    vw.z = Math.max(1, Math.min(6, gesture.z * d / gesture.d)); vw.x = mx - cx * vw.z; vw.y = my - cy * vw.z; clampView(vw);
+    redraw();
+  };
+  cv.addEventListener('wheel', (e) => {
+    if (!W) return;
+    const vw = view(); if (vw.z <= 1 && e.deltaY > 0) return; // ya está entero: deja desplazar la página
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, vw.z * Math.exp(-e.deltaY * 0.0015)); redraw();
+  }, { passive: false });
   cv.addEventListener('pointerdown', (e) => {
     if (!W) return;
-    // Solo un dedo/puntero a la vez; con ratón, solo el botón principal
-    if (activeId !== null || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    activeId = e.pointerId;
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+      e.preventDefault();
+      if (fingers.size === 2) { startGesture(); return; }
+      if (fingers.size > 2 || gesture || bloqueo) return;
+    }
+    // Un solo puntero dibuja; con ratón, botón central para desplazar y principal para dibujar
+    if (activeId !== null) return;
+    if (e.pointerType === 'mouse' && e.button === 1) { e.preventDefault(); const vw = view(); pan = { sx: e.clientX, sy: e.clientY, x: vw.x, y: vw.y, id: e.pointerId }; activeId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* nada */ } return; }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    activeId = e.pointerId; placed = -1;
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
     const tool = ui.croTool, p = raw(e);
-    if (tool === 'borrar') { erasing = true; borrarEn(p); return; }
+    if (tool === 'borrar') { eraseSnap = { items: c().items.slice(), strokes: c().strokes.slice() }; erasing = true; borrarEn(p); return; }
     if (tool === 'mover' || tool === 'mocheta') {
       const h = hit(p);
       if (h) {
@@ -1334,11 +1402,14 @@ function setupCroquis(cv) {
       }
       if (tool === 'mocheta') {
         c().items.push({ t: 'mocheta', c: snap(p), w: 0.05, h: 0.05 });
+        placed = c().items.length - 1;
         ui.croSel = { i, k: c().items.length - 1 };
         touch(); redraw(); updateMochRows();
         return;
       }
       if (ui.croSel) { ui.croSel = null; redrawAll(); updateMochRows(); }
+      // «Mover» sobre una zona vacía con el plano ampliado: desplaza la vista
+      if (view().z > 1) { const vw = view(); pan = { sx: e.clientX, sy: e.clientY, x: vw.x, y: vw.y, id: e.pointerId }; }
       return;
     }
     if (tool === 'cota') { temp = { t: 'cota', pts: [round4(p), round4(p)], straight: true }; return; }
@@ -1348,8 +1419,11 @@ function setupCroquis(cv) {
     ctx.save(); ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(p[0] * W, p[1] * H, croWidth(t, W) / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   });
   cv.addEventListener('pointermove', (e) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture) { e.preventDefault(); if (fingers.size >= 2) moveGesture(); return; }
     if (e.pointerId !== activeId) return;
     e.preventDefault();
+    if (pan) { const vw = view(); vw.x = pan.x + e.clientX - pan.sx; vw.y = pan.y + e.clientY - pan.sy; clampView(vw); redraw(); return; }
     const p = raw(e);
     if (erasing) { borrarEn(p); return; }
     if (drag) {
@@ -1373,9 +1447,15 @@ function setupCroquis(cv) {
     ctx.beginPath(); ctx.moveTo(last[0] * W, last[1] * H); ctx.lineTo(q[0] * W, q[1] * H); ctx.stroke(); ctx.restore();
   });
   const end = (e) => {
+    if (e && fingers.has(e.pointerId)) {
+      fingers.delete(e.pointerId);
+      if (gesture) { if (fingers.size < 2) { gesture = null; bloqueo = fingers.size > 0; } return; }
+      if (bloqueo) { if (!fingers.size) bloqueo = false; return; }
+    }
     if (e && e.pointerId !== activeId) return;
-    activeId = null;
-    if (erasing) { erasing = false; return; }
+    activeId = null; placed = -1;
+    if (pan) { pan = null; return; }
+    if (erasing) { erasing = false; eraseSnap = null; return; }
     if (drag) { drag = null; touch(); return; }
     clearTimeout(holdT);
     if (!temp) return;

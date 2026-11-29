@@ -6,7 +6,7 @@ App web instalable (PWA). Es una carpeta de archivos estáticos: no necesita ser
 - **Pestaña Guardados.** Lista las visitas por nombre de la obra: borradores, pendientes de subir y subidas.
 - **Finalizar.** Marca la visita como terminada (queda guardada en la tablet) y la sube a Google Drive en una carpeta con el nombre de la obra.
 - **Plano en Revit.** Desde Finalizar, el plano dibujado se envía a una bandeja de Drive y, en la oficina, se levanta en Revit con un botón (ver `revit/LEEME-REVIT.md` en el paquete de Revit).
-- **Móvil, tablet y ordenador.** En pantallas grandes (tablet, ordenador) la toma de datos y el cierre se muestran a dos columnas y los dibujos se ajustan a la altura de la pantalla.
+- **Móvil, tablet y ordenador.** La cabecera y la barra de pestañas son compactas para dejar más pantalla al formulario y a los dibujos. En pantallas grandes (tablet, ordenador) la toma de datos y el cierre se muestran a dos columnas y los dibujos se ajustan a la altura de la pantalla.
 
 ## Contenido de la carpeta
 
@@ -124,6 +124,7 @@ Para la versión nativa conviene:
 - **Pantalla completa:** cada dibujo (plano, ventana, armario) tiene un botón de ampliar que lo abre a pantalla completa, con sus herramientas, *Deshacer* y *Listo*. Se adapta a móvil, tablet y ordenador.
 - **Táctil, lápiz y ratón:** se dibuja con un solo dedo o puntero a la vez (un segundo dedo apoyado por accidente no pinta), el clic derecho no dibuja, y mantener pulsado no abre menús del navegador ni selecciona texto.
 - **Líneas rectas en todos los dibujos** (ventanas, armarios y planos): al terminar el trazo se mantiene el dedo o el ratón quieto un momento sin levantarlo, y el trazo se convierte en recta; hasta soltar, se puede mover el extremo.
+- **Croquis: herramientas y zoom.** Las herramientas están en una columna a la izquierda del plano (en el móvil, solo iconos), junto con *Deshacer* y *Encajar*. Con **un dedo** se dibuja; con **dos dedos** se desplaza el plano y se hace zoom pellizcando, sin dibujar nada (si el primer dedo había empezado un trazo, se cancela). En el ordenador, el zoom va con la rueda del ratón y, con el plano ampliado, *Mover* sobre una zona vacía desplaza la vista. *Encajar* vuelve a mostrar la hoja entera.
 - **Croquis y planos:** se dibuja a mano alzada con el dedo, eligiendo antes el tipo de línea. **Para hacer una línea recta**, al terminar el trazo se mantiene el dedo quieto un momento sin levantarlo: el trazo se convierte en recta y, hasta levantar el dedo, se puede mover el extremo para ajustarla.
   - **Tabique 10 cm**: línea negra fina.
   - **Muro 30 cm**: línea negra gruesa (el triple que el tabique).
@@ -131,7 +132,7 @@ Para la versión nativa conviene:
   - **Armario**: línea azul.
   - **Puerta**: línea celeste.
   - **Ventana**: línea verde.
-  - **Cota**: línea roja fina con trazos oblicuos en los extremos; casi horizontal o vertical se endereza sola. Al soltar se abre un recuadro para **escribir la medida a mano** (por ejemplo 3,45): la app reconoce las cifras y la coma y la escribe en limpio sobre la cota. Si se equivoca, se toca el número o *Teclado* y se corrige; con cada corrección aprende la letra de quien usa esa tablet. Tocando una cota con la herramienta Cota se corrige o se elimina. Funciona sin conexión. Las cotas van también en el archivo de Revit (`cotas`, con la medida escrita y la dibujada) como referencia.
+  - **Cota**: línea roja fina con trazos oblicuos en los extremos; casi horizontal o vertical se endereza sola. Al soltar se abre un recuadro para **escribir la medida a mano** (por ejemplo 3,45): la app reconoce las cifras y la coma y la escribe en limpio, en letra pequeña, sobre la cota. Si se equivoca, se toca el número o *Teclado* y se corrige; con cada corrección aprende la letra de quien usa esa tablet. Tocando una cota con la herramienta Cota se corrige o se elimina. Funciona sin conexión. Las cotas van también en el archivo de Revit (`cotas`, con la medida escrita y la dibujada) como referencia.
   - **Borrar trazo**: pasando el dedo por encima se elimina cualquier trazo o mocheta que no se necesite.
 
   *Deshacer* quita el último trazo. El PNG que se sube a Drive incluye la leyenda.

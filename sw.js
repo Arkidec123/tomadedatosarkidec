@@ -1,5 +1,5 @@
 /* Service worker: permite abrir la app sin conexión. */
-const VERSION = 'arkidec-tdo-v2.2.0';
+const VERSION = 'arkidec-tdo-v2.3.0';
 const SHELL = [
   './',
   './index.html',

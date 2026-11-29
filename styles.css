@@ -255,3 +255,44 @@ input.upper { text-transform: uppercase; letter-spacing: .02em; }
 .ink-hint { margin: 0; font-size: 12px; color: var(--muted); }
 .ink-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 @media (min-width: 900px) { .ink-modal { align-items: center; } }
+
+/* ---------- Cabecera y pestañas compactas ---------- */
+.topbar { flex-direction: row; align-items: center; gap: 14px; padding: calc(8px + var(--safe-t)) 14px 8px; }
+.topbar-row { width: auto; max-width: none; margin: 0; }
+.topbar-row:first-child { display: contents; }
+.topbar .logo-btn { order: 0; flex: none; }
+.topbar-row.bottom { order: 1; flex: 1; min-width: 0; align-items: center; }
+.topbar .net { order: 2; flex: none; }
+.titles { flex-direction: row; align-items: baseline; gap: 10px; }
+.topbar h1, .topbar h1 { font-size: 20px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eyebrow { font-size: 10px; white-space: nowrap; }
+@media (max-width: 520px) { .titles .eyebrow { display: none; } }
+@media (min-width: 720px) { .topbar h1 { font-size: 22px; } }
+@media (min-width: 900px) and (orientation: landscape) { .topbar { padding-top: calc(8px + var(--safe-t)); padding-bottom: 8px; gap: 14px; } .topbar h1 { font-size: 22px; } }
+.tabbar button { min-height: 50px; gap: 2px; font-size: 9.5px; }
+.tabbar button svg { width: 21px; height: 21px; }
+.fs-bar { padding-top: calc(6px + var(--safe-t)); padding-bottom: 6px; }
+.fs-title { font-size: 18px; }
+.fs-done { min-height: 40px; }
+
+/* ---------- Croquis: herramientas a la izquierda ---------- */
+.cro-help { margin: 0; font-size: 12px; color: var(--muted); }
+.cro-stage { display: flex; gap: 8px; align-items: stretch; }
+.cro-stage .draw-wrap { flex: 1; min-width: 0; }
+.cro-tools { position: relative; flex: none; width: 74px; }
+.cro-tools-in { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 3px; scrollbar-width: thin; }
+.tb { flex: 1 1 0; max-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 36px; padding: 2px; border: 1px solid var(--line-2); border-radius: 4px; background: #fff; color: var(--ink); font: 500 10px/1.1 'Space Grotesk', sans-serif; cursor: pointer; }
+.tb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb.on { border-color: var(--red); background: #FBEDEE; color: #9A0010; font-weight: 600; box-shadow: inset 3px 0 0 var(--red); }
+.tb-sep { flex: none; height: 1px; background: var(--line-2); margin: 2px 4px; }
+.fs-body { flex: 1; min-height: 0; display: flex; gap: 8px; align-items: center; }
+.fs-body .fs-stage { flex: 1; min-width: 0; align-self: stretch; }
+@media (max-width: 719px) {
+  .cro-tools { width: 46px; }
+  .tb { min-height: 38px; padding: 3px 0; }
+  .tb-l { display: none; }
+}
+@media (min-width: 900px) {
+  .wrap .cro-stage .draw-wrap { max-width: min(100%, calc((100dvh - 200px) * var(--ar, 1))); margin: 0; }
+  .cro-stage { justify-content: center; }
+}
