@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arkidec · Toma de datos</title>
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arkidec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="home" class="home" hidden></div>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <button type="button" class="logo-btn" data-act="home" aria-label="Ir al inicio">
+        <img src="img/wordmark.png" alt="Arkidec" class="wordmark">
+      </button>
+      <span id="net" class="net mono" aria-live="polite"></span>
+    </div>
+    <div class="topbar-row bottom">
+      <div class="titles">
+        <span id="eyebrow" class="eyebrow mono"></span>
+        <h1 id="title" class="serif"></h1>
+      </div>
+      <div id="headerAction"></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Secciones">
+    <button type="button" data-act="tab" data-tab="datos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4M9 17h6"/></svg>
+      <span>Datos</span>
+    </button>
+    <button type="button" data-act="tab" data-tab="ventanas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/></svg>
+      <span>Ventanas</span>
+    </button>
+    <button type="button" data-act="tab" data-tab="armarios">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M12 8v13M10 13v3M14 13v3"/></svg>
+      <span>Armarios</span>
+    </button>
+    <button type="button" data-act="tab" data-tab="guardados">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Guardados</span>
+    </button>
+    <button type="button" data-act="tab" data-tab="finalizar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4 4 0 0 1-.5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>
+      <span>Finalizar</span>
+    </button>
+  </nav>
+
+  <div id="overlay" hidden></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script src="config.js"></script>
+<script src="ink.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
